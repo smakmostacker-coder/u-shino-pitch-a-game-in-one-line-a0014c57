@@ -8,11 +8,11 @@
 //
 // Node 22, stdlib only.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const LINE =
-  "BOSS THERAPY: every week, the final boss lies on your couch and confesses why a level-one hero keeps beating him.";
+  "BOSS THERAPY: you're the final boss's therapist — fix his fear of level-one heroes, and he'll surrender before the fight begins.";
 
 const MAX_CHARS = 140;
 
@@ -31,10 +31,20 @@ if (LINE.trim().length === 0) {
 if (LINE.includes("\n") || LINE.includes("\r")) {
   fail("line must be a single line");
 }
+// The pitch names the game and its hook in one breath: "NAME: hook".
+if (!LINE.includes(":")) {
+  fail("line must name the game before a colon");
+}
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 mkdirSync(outDir, { recursive: true });
 const outPath = join(outDir, "entry.txt");
 writeFileSync(outPath, LINE, "utf8");
+
+// Round-trip: what landed on disk must be exactly the pitch we gated.
+const written = readFileSync(outPath, "utf8");
+if (written !== LINE) {
+  fail("output file does not match the gated line");
+}
 
 console.log(`wrote ${LINE.length} characters to ${outPath}`);
